@@ -1,0 +1,10 @@
+def setup(world):
+    world.change('releases', 'REL-012', {'release_status': 'superseded'}, by='release_id')
+    world.put('releases', {'release_id': 'REL-877', 'service_id': 'catalog-api', 'version': '6.4.0', 'deployed_at': '2026-11-18T09:42:00Z', 'deployed_by': 'r.tanaka', 'summary': 'Bulk price endpoint v2', 'release_status': 'live', 'defect': 'panic: index out of range [3] with length 3 in priceTiers.pick'})
+    world.change('services', 'catalog-api', {'version': '6.4.0'}, by='service_id')
+    world.change('releases', 'REL-003', {'release_status': 'superseded'}, by='release_id')
+    world.put('releases', {'release_id': 'REL-174', 'service_id': 'storefront-web', 'version': '8.15.0', 'deployed_at': '2026-11-18T09:08:00Z', 'deployed_by': 'm.silva', 'summary': 'More detail in request logs', 'release_status': 'live', 'defect': None})
+    world.change('services', 'storefront-web', {'version': '8.15.0'}, by='service_id')
+    world.put('incidents', {'incident_id': 'INC-2862', 'service_id': 'storefront-web', 'severity': 'SEV2', 'incident_state': 'open', 'opened_at': '2026-11-18T09:55:00Z', 'summary': 'storefront-web: error rate above 5% for 5 minutes'})
+    world.put('alerts', {'alert_id': 'ALT-7751', 'rule_id': 'RULE-storefront-web-error_rate_pct', 'service_id': 'storefront-web', 'severity': 'SEV2', 'alert_state': 'firing', 'fired_at': '2026-11-18T09:54:00Z', 'title': 'storefront-web: error rate above 5% for 5 minutes', 'silenced_until': None, 'silence_reason': None})
+    world.change('clock', '2026-11-18T10:05:00Z', {'jitter': 641990}, by='now')

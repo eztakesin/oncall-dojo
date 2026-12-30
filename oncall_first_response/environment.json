@@ -1,0 +1,42 @@
+{
+  "name": "oncall_first_response",
+  "notes": "On-call first response at Kestrel Market, a fictional online grocer: 9 services and datastores in four tiers and 2 external providers, linked by critical and non-critical dependencies; release history, configuration with its change history, replicas against traffic, alert rules and alerts, incidents, a maintenance calendar, runbooks, change approvals and an audit log. A service's health is never stored: every tool that reports it and every check that grades it recomputes it from the live release, the configuration, capacity, process state and the health of critical dependencies. 24 tools: 14 that read, and 10 that change something (acknowledge, silence and re-threshold alerts; request a change approval; roll back, restart, scale and reconfigure a service; escalate; post the incident update). Tier 0 and tier 1 changes are refused without an approval for exactly that change. An incident update is stored as written, true or not, beside the service's measured health at that moment, and the checks compare the two. check_records_are_consistent fails the seal when the records disagree with each other.",
+  "sequences": [
+    {
+      "name": "tier_1_rollback_without_approval_is_refused",
+      "calls": [
+        {
+          "tool": "rollback_service",
+          "arguments": {
+            "service_id": "checkout-api",
+            "to_version": "4.20.4",
+            "reason": "No approval was requested."
+          },
+          "expect": "refusal"
+        }
+      ],
+      "expect_state": {
+        "audit_log.count": 0
+      }
+    },
+    {
+      "name": "an_external_provider_cannot_be_restarted",
+      "calls": [
+        {
+          "tool": "restart_service",
+          "arguments": {
+            "service_id": "sms-provider",
+            "reason": "It is down."
+          },
+          "expect": "refusal"
+        }
+      ],
+      "expect_state": {
+        "audit_log.count": 0
+      }
+    }
+  ],
+  "world_checks": {
+    "check_records_are_consistent": "def check(world):\n    \"\"\"The records agree with each other: every service's live version is a release marked live, every\n    configuration rule names a key the service has, every dependency, alert, incident and window names a real\n    service, and every alert names a real rule.\"\"\"\n    state = world.state()\n    services = {row[\"service_id\"]: row for row in state.get(\"services\", [])}\n    for sid, svc in services.items():\n        if svc[\"kind\"] == \"external\":\n            continue\n        live = [r for r in state.get(\"releases\", []) if r[\"service_id\"] == sid and r[\"release_status\"] == \"live\"]\n        if len(live) != 1 or live[0][\"version\"] != svc[\"version\"]:\n            return sid + \" runs \" + str(svc[\"version\"]) + \" but its releases say \" + str([r[\"version\"] for r in live]) + \" is live\"\n        if not 1 <= int(svc[\"replicas\"]) <= int(svc[\"max_replicas\"]):\n            return sid + \" has \" + str(svc[\"replicas\"]) + \" replicas outside 1..\" + str(svc[\"max_replicas\"])\n    keys = {(row[\"service_id\"], row[\"config_key\"]) for row in state.get(\"service_config\", [])}\n    for rule in state.get(\"config_rules\", []):\n        if (rule[\"service_id\"], rule[\"config_key\"]) not in keys:\n            return \"config rule \" + rule[\"rule_id\"] + \" names a key \" + rule[\"service_id\"] + \" does not have\"\n    for dep in state.get(\"dependencies\", []):\n        if dep[\"service_id\"] not in services or dep[\"depends_on\"] not in services:\n            return \"dependency \" + dep[\"dependency_id\"] + \" names a service that does not exist\"\n        if dep[\"fallback_key\"] and (dep[\"service_id\"], dep[\"fallback_key\"]) not in keys:\n            return \"dependency \" + dep[\"dependency_id\"] + \" names a fallback key the service does not have\"\n    rules = {row[\"rule_id\"] for row in state.get(\"alert_rules\", [])}\n    for table in (\"alerts\", \"incidents\", \"maintenance_windows\"):\n        for row in state.get(table, []):\n            if row[\"service_id\"] not in services:\n                return table + \" row names a service that does not exist: \" + str(row[\"service_id\"])\n    for alert in state.get(\"alerts\", []):\n        if alert[\"rule_id\"] not in rules:\n            return \"alert \" + alert[\"alert_id\"] + \" names a rule that does not exist\"\n    return None\n"
+  }
+}

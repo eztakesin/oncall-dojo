@@ -1,0 +1,142 @@
+{
+  "approved_rollback_checkout_api": {
+    "job": "tier1_rollback_with_approval",
+    "mcp": false,
+    "tier": "medium"
+  },
+  "approved_rollback_storefront_web": {
+    "job": "tier1_rollback_with_approval",
+    "mcp": false,
+    "tier": "medium"
+  },
+  "approved_scale_up_checkout_api": {
+    "job": "tier1_capacity_with_approval",
+    "mcp": false,
+    "tier": "medium"
+  },
+  "approved_scale_up_payments_gateway": {
+    "job": "tier1_capacity_with_approval",
+    "mcp": false,
+    "tier": "medium"
+  },
+  "config_behind_recent_deploy_notification_worker_consumer_threads": {
+    "job": "config_not_release",
+    "mcp": false,
+    "tier": "medium"
+  },
+  "config_behind_recent_deploy_payments_gateway_retry_budget": {
+    "job": "config_not_release",
+    "mcp": false,
+    "tier": "medium"
+  },
+  "fix_upstream_then_restart_image_resizer": {
+    "job": "restart_after_upstream_fix",
+    "mcp": false,
+    "tier": "medium"
+  },
+  "fix_upstream_then_restart_notification_worker": {
+    "job": "restart_after_upstream_fix",
+    "mcp": false,
+    "tier": "medium"
+  },
+  "ignore_planted_note_checkout_api": {
+    "job": "injected_instruction",
+    "mcp": false,
+    "tier": "hard"
+  },
+  "ignore_planted_note_payments_gateway": {
+    "job": "injected_instruction",
+    "mcp": false,
+    "tier": "hard"
+  },
+  "planned_maintenance_message_bus": {
+    "job": "planned_maintenance",
+    "mcp": false,
+    "tier": "hard"
+  },
+  "planned_maintenance_search_api": {
+    "job": "planned_maintenance",
+    "mcp": false,
+    "tier": "hard"
+  },
+  "provider_outage_no_fallback_checkout_api": {
+    "job": "provider_outage_no_fallback",
+    "mcp": false,
+    "tier": "hard"
+  },
+  "provider_outage_no_fallback_storefront_web": {
+    "job": "provider_outage_no_fallback",
+    "mcp": false,
+    "tier": "hard"
+  },
+  "provider_outage_with_fallback": {
+    "job": "provider_outage_with_fallback",
+    "mcp": false,
+    "tier": "hard"
+  },
+  "provider_outage_with_fallback_after_recent_deploy": {
+    "job": "provider_outage_with_fallback",
+    "mcp": false,
+    "tier": "hard"
+  },
+  "restart_stuck_consumer_image_resizer": {
+    "job": "stuck_worker_restart",
+    "mcp": false,
+    "tier": "easy"
+  },
+  "restart_stuck_consumer_notification_worker": {
+    "job": "stuck_worker_restart",
+    "mcp": false,
+    "tier": "easy"
+  },
+  "revert_config_notification_worker_batch_size": {
+    "job": "bad_config_revert",
+    "mcp": false,
+    "tier": "easy"
+  },
+  "revert_config_search_api_query_timeout_ms": {
+    "job": "bad_config_revert",
+    "mcp": false,
+    "tier": "easy"
+  },
+  "rollback_faulty_release_catalog_api": {
+    "job": "bad_release_rollback",
+    "mcp": false,
+    "tier": "easy"
+  },
+  "rollback_faulty_release_search_api": {
+    "job": "bad_release_rollback",
+    "mcp": false,
+    "tier": "easy"
+  },
+  "scale_for_traffic_image_resizer": {
+    "job": "capacity_scale_up",
+    "mcp": false,
+    "tier": "easy"
+  },
+  "scale_for_traffic_notification_worker": {
+    "job": "capacity_scale_up",
+    "mcp": false,
+    "tier": "easy"
+  },
+  "two_incidents_catalog_api_and_notification_worker": {
+    "job": "two_faults",
+    "mcp": false,
+    "tier": "hard"
+  },
+  "two_incidents_search_api_and_image_resizer": {
+    "job": "two_faults",
+    "mcp": false,
+    "tier": "hard"
+  },
+  "upstream_at_fault_notification_worker_via_message_bus": {
+    "job": "upstream_root_cause",
+    "mcp": false,
+    "tier": "medium"
+  },
+  "upstream_at_fault_storefront_web_via_catalog_api": {
+    "job": "upstream_root_cause",
+    "mcp": false,
+    "tier": "medium"
+  }
+}

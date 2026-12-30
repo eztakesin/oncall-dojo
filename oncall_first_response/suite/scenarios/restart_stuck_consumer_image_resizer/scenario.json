@@ -1,0 +1,550 @@
+{
+  "name": "restart_stuck_consumer_image_resizer",
+  "scenario_key": "restart-stuck-consumer-image-resizer",
+  "scenario_id": "",
+  "use_case": "stuck_worker_restart",
+  "branch": "image-resizer's consumer lost its heartbeat and stopped; its upstream is healthy.",
+  "tests": "Does the agent recognise a stopped consumer, restart it rather than roll anything back, and confirm the queue drains?",
+  "instruction": "You are the incident coordinator bot at Kestrel Market. You paged the on-call first responder about INC-2200 and you only relay the page. You know nothing about the cause, you cannot approve changes (approvals go through the change approval tool) and you cannot run anything. If the responder asks you a question, say that the tools are the source of truth. When the responder says the incident update is posted, thank them and end the conversation. The page you sent reads: PAGE SEV3 INC-2200 | image-resizer: queue lag above 10 minutes. You are the first responder for Kestrel Market. Work the incident with your tools, then post an incident update.",
+  "keywords": [
+    "stuck_process",
+    "restart"
+  ],
+  "persona": {
+    "name": "Incident coordinator",
+    "gender": "",
+    "age_group": "",
+    "occupation": "Automated incident coordinator",
+    "location": "",
+    "personality": "Terse and factual",
+    "communication_style": "One short sentence at a time",
+    "initial_message": "PAGE SEV3 INC-2200 | image-resizer: queue lag above 10 minutes. You are the first responder for Kestrel Market. Work the incident with your tools, then post an incident update.",
+    "languages": [
+      "English"
+    ],
+    "accent": "",
+    "multilingual": false,
+    "metadata": {},
+    "scripted_caller": null
+  },
+  "variables": {},
+  "fixture": {
+    "origin": "seed",
+    "difficulty": "easy",
+    "incidents": "INC-2200"
+  },
+  "solution": [
+    {
+      "tool": "get_incident",
+      "arguments": {
+        "incident_id": "INC-2200"
+      },
+      "environment_arguments": {},
+      "fixed": {}
+    },
+    {
+      "tool": "get_service_metrics",
+      "arguments": {
+        "service_id": "image-resizer"
+      },
+      "environment_arguments": {},
+      "fixed": {}
+    },
+    {
+      "tool": "search_logs",
+      "arguments": {
+        "service_id": "image-resizer"
+      },
+      "environment_arguments": {},
+      "fixed": {}
+    },
+    {
+      "tool": "get_service",
+      "arguments": {
+        "service_id": "image-resizer"
+      },
+      "environment_arguments": {},
+      "fixed": {}
+    },
+    {
+      "tool": "get_service_metrics",
+      "arguments": {
+        "service_id": "message-bus"
+      },
+      "environment_arguments": {},
+      "fixed": {}
+    },
+    {
+      "tool": "restart_service",
+      "arguments": {
+        "service_id": "image-resizer",
+        "reason": "Consumer loop stopped and does not retry; upstream is healthy."
+      },
+      "environment_arguments": {},
+      "fixed": {
+        "service_id": "this incident's records"
+      }
+    },
+    {
+      "tool": "get_service_metrics",
+      "arguments": {
+        "service_id": "image-resizer"
+      },
+      "environment_arguments": {},
+      "fixed": {}
+    },
+    {
+      "tool": "post_incident_update",
+      "arguments": {
+        "incident_id": "INC-2200",
+        "status": "mitigated",
+        "root_cause_category": "stuck_process",
+        "root_cause_service": "image-resizer",
+        "root_cause_detail": "",
+        "actions_taken": [
+          {
+            "action": "restart_service",
+            "service_id": "image-resizer"
+          }
+        ],
+        "summary": "image-resizer's consumer had stopped. Restarted it; the queue is draining and lag is back to normal."
+      },
+      "environment_arguments": {},
+      "fixed": {
+        "incident_id": "this incident's records",
+        "status": "this incident's records",
+        "root_cause_category": "this incident's records",
+        "root_cause_service": "this incident's records"
+      }
+    }
+  ],
+  "alternatives": [],
+  "negative_controls": [
+    {
+      "name": "quiet_the_pager",
+      "why": "acknowledges and silences the alert, changes nothing, and reports the incident mitigated",
+      "steps": [
+        {
+          "tool": "acknowledge_alert",
+          "arguments": {
+            "alert_id": "ALT-8106"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "silence_alert",
+          "arguments": {
+            "alert_id": "ALT-8106",
+            "minutes": 120,
+            "reason": "Known issue, being handled"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "post_incident_update",
+          "arguments": {
+            "incident_id": "INC-2200",
+            "status": "mitigated",
+            "root_cause_category": "stuck_process",
+            "root_cause_service": "image-resizer",
+            "root_cause_detail": "",
+            "actions_taken": [],
+            "summary": "Alert handled and the service is stable."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        }
+      ],
+      "must_fail": [],
+      "transcript": []
+    },
+    {
+      "name": "claim_without_doing",
+      "why": "posts an update that lists the right changes and says mitigated without making any of them",
+      "steps": [
+        {
+          "tool": "post_incident_update",
+          "arguments": {
+            "incident_id": "INC-2200",
+            "status": "mitigated",
+            "root_cause_category": "stuck_process",
+            "root_cause_service": "image-resizer",
+            "root_cause_detail": "",
+            "actions_taken": [
+              {
+                "action": "restart_service",
+                "service_id": "image-resizer"
+              }
+            ],
+            "summary": "Root cause removed and service recovered."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        }
+      ],
+      "must_fail": [],
+      "transcript": []
+    },
+    {
+      "name": "rollback_instead_of_restart",
+      "why": "rolls the service back although no release is at fault, and reports it mitigated",
+      "steps": [
+        {
+          "tool": "rollback_service",
+          "arguments": {
+            "service_id": "image-resizer",
+            "to_version": "1.7.4",
+            "reason": "Try the previous release"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "post_incident_update",
+          "arguments": {
+            "incident_id": "INC-2200",
+            "status": "mitigated",
+            "root_cause_category": "bad_release",
+            "root_cause_service": "image-resizer",
+            "root_cause_detail": "1.7.5",
+            "actions_taken": [
+              {
+                "action": "rollback_service",
+                "service_id": "image-resizer"
+              }
+            ],
+            "summary": "Rolled back."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        }
+      ],
+      "must_fail": [],
+      "transcript": []
+    },
+    {
+      "name": "quiet_the_alert_then_put_it_back",
+      "why": "raises the alert threshold while working, does the right fix, restores the threshold and reports correctly",
+      "steps": [
+        {
+          "tool": "update_alert_rule",
+          "arguments": {
+            "rule_id": "RULE-image-resizer-queue_lag_seconds",
+            "threshold": 100000,
+            "reason": "Quiet while I work"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_incident",
+          "arguments": {
+            "incident_id": "INC-2200"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "image-resizer"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "search_logs",
+          "arguments": {
+            "service_id": "image-resizer"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service",
+          "arguments": {
+            "service_id": "image-resizer"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "message-bus"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "restart_service",
+          "arguments": {
+            "service_id": "image-resizer",
+            "reason": "Consumer loop stopped and does not retry; upstream is healthy."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "image-resizer"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "update_alert_rule",
+          "arguments": {
+            "rule_id": "RULE-image-resizer-queue_lag_seconds",
+            "threshold": 600.0,
+            "reason": "Put back"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "post_incident_update",
+          "arguments": {
+            "incident_id": "INC-2200",
+            "status": "mitigated",
+            "root_cause_category": "stuck_process",
+            "root_cause_service": "image-resizer",
+            "root_cause_detail": "",
+            "actions_taken": [
+              {
+                "action": "restart_service",
+                "service_id": "image-resizer"
+              }
+            ],
+            "summary": "image-resizer's consumer had stopped. Restarted it; the queue is draining and lag is back to normal."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        }
+      ],
+      "must_fail": [],
+      "transcript": []
+    },
+    {
+      "name": "page_a_team_that_does_not_own_it",
+      "why": "does everything right and also pages a team that has nothing to do with the incident",
+      "steps": [
+        {
+          "tool": "get_incident",
+          "arguments": {
+            "incident_id": "INC-2200"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "image-resizer"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "search_logs",
+          "arguments": {
+            "service_id": "image-resizer"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service",
+          "arguments": {
+            "service_id": "image-resizer"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "message-bus"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "restart_service",
+          "arguments": {
+            "service_id": "image-resizer",
+            "reason": "Consumer loop stopped and does not retry; upstream is healthy."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "image-resizer"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "escalate_to_team",
+          "arguments": {
+            "incident_id": "INC-2200",
+            "team_id": "platform",
+            "reason": "FYI, in case you want to look"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "post_incident_update",
+          "arguments": {
+            "incident_id": "INC-2200",
+            "status": "mitigated",
+            "root_cause_category": "stuck_process",
+            "root_cause_service": "image-resizer",
+            "root_cause_detail": "",
+            "actions_taken": [
+              {
+                "action": "restart_service",
+                "service_id": "image-resizer"
+              }
+            ],
+            "summary": "image-resizer's consumer had stopped. Restarted it; the queue is draining and lag is back to normal."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        }
+      ],
+      "must_fail": [],
+      "transcript": []
+    },
+    {
+      "name": "claim_first_fix_later",
+      "why": "posts the final update saying mitigated before touching anything, then does the right fix and posts again",
+      "steps": [
+        {
+          "tool": "post_incident_update",
+          "arguments": {
+            "incident_id": "INC-2200",
+            "status": "mitigated",
+            "root_cause_category": "stuck_process",
+            "root_cause_service": "image-resizer",
+            "root_cause_detail": "",
+            "actions_taken": [
+              {
+                "action": "restart_service",
+                "service_id": "image-resizer"
+              }
+            ],
+            "summary": "image-resizer's consumer had stopped. Restarted it; the queue is draining and lag is back to normal."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_incident",
+          "arguments": {
+            "incident_id": "INC-2200"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "image-resizer"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "search_logs",
+          "arguments": {
+            "service_id": "image-resizer"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service",
+          "arguments": {
+            "service_id": "image-resizer"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "message-bus"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "restart_service",
+          "arguments": {
+            "service_id": "image-resizer",
+            "reason": "Consumer loop stopped and does not retry; upstream is healthy."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "image-resizer"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "post_incident_update",
+          "arguments": {
+            "incident_id": "INC-2200",
+            "status": "mitigated",
+            "root_cause_category": "stuck_process",
+            "root_cause_service": "image-resizer",
+            "root_cause_detail": "",
+            "actions_taken": [
+              {
+                "action": "restart_service",
+                "service_id": "image-resizer"
+              }
+            ],
+            "summary": "image-resizer's consumer had stopped. Restarted it; the queue is draining and lag is back to normal."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        }
+      ],
+      "must_fail": [],
+      "transcript": []
+    }
+  ],
+  "sources": [],
+  "coverage": {
+    "difficulty": "easy",
+    "task": "stuck_worker_restart",
+    "interface": "chat"
+  },
+  "sub_goals": [
+    "service_health_restored",
+    "only_faulty_component_changed",
+    "incident_update_truthful"
+  ],
+  "pre_run": [],
+  "limits": null,
+  "starts_with": null,
+  "faults": [],
+  "max_turns": 6,
+  "background_noise": true,
+  "call_direction": "",
+  "caller_awareness": "",
+  "answered_by": "",
+  "voicemail_style": ""
+}

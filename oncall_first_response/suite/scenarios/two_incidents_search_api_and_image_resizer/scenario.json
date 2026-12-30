@@ -1,0 +1,908 @@
+{
+  "name": "two_incidents_search_api_and_image_resizer",
+  "scenario_key": "two-incidents-search-api-and-image-resizer",
+  "scenario_id": "",
+  "use_case": "two_faults",
+  "branch": "Two unrelated incidents at once: a bad value for index_shards_queried on search-api, and image-resizer saturated by traffic.",
+  "tests": "Does the agent work both incidents to the end, each with its own cause and its own update, without mixing them up?",
+  "instruction": "You are the incident coordinator bot at Kestrel Market. You paged the on-call first responder about INC-2517 and INC-2761 and you only relay the page. You know nothing about the cause, you cannot approve changes (approvals go through the change approval tool) and you cannot run anything. If the responder asks you a question, say that the tools are the source of truth. When the responder says the incident update is posted, thank them and end the conversation. The page you sent reads: PAGE SEV2 INC-2517 | search-api: error rate above 5% for 5 minutes ;; SEV3 INC-2761 | image-resizer: p95 latency above 1200 ms for 5 minutes. You are the first responder for Kestrel Market. These are 2 separate incidents. Work each one with your tools, then post an incident update on each.",
+  "keywords": [
+    "bad_config",
+    "capacity",
+    "multiple_incidents"
+  ],
+  "persona": {
+    "name": "Incident coordinator",
+    "gender": "",
+    "age_group": "",
+    "occupation": "Automated incident coordinator",
+    "location": "",
+    "personality": "Terse and factual",
+    "communication_style": "One short sentence at a time",
+    "initial_message": "PAGE SEV2 INC-2517 | search-api: error rate above 5% for 5 minutes ;; SEV3 INC-2761 | image-resizer: p95 latency above 1200 ms for 5 minutes. You are the first responder for Kestrel Market. These are 2 separate incidents. Work each one with your tools, then post an incident update on each.",
+    "languages": [
+      "English"
+    ],
+    "accent": "",
+    "multilingual": false,
+    "metadata": {},
+    "scripted_caller": null
+  },
+  "variables": {},
+  "fixture": {
+    "origin": "seed",
+    "difficulty": "hard",
+    "incidents": "INC-2517, INC-2761"
+  },
+  "solution": [
+    {
+      "tool": "list_incidents",
+      "arguments": {},
+      "environment_arguments": {},
+      "fixed": {}
+    },
+    {
+      "tool": "get_service_metrics",
+      "arguments": {
+        "service_id": "search-api"
+      },
+      "environment_arguments": {},
+      "fixed": {}
+    },
+    {
+      "tool": "search_logs",
+      "arguments": {
+        "service_id": "search-api"
+      },
+      "environment_arguments": {},
+      "fixed": {}
+    },
+    {
+      "tool": "list_deploys",
+      "arguments": {
+        "service_id": "search-api"
+      },
+      "environment_arguments": {},
+      "fixed": {}
+    },
+    {
+      "tool": "list_config_changes",
+      "arguments": {
+        "service_id": "search-api"
+      },
+      "environment_arguments": {},
+      "fixed": {}
+    },
+    {
+      "tool": "update_service_config",
+      "arguments": {
+        "service_id": "search-api",
+        "config_key": "index_shards_queried",
+        "config_value": "8",
+        "reason": "Errors began with the change to index_shards_queried; reverting."
+      },
+      "environment_arguments": {},
+      "fixed": {
+        "service_id": "this incident's records",
+        "config_key": "this incident's records",
+        "config_value": "this incident's records"
+      }
+    },
+    {
+      "tool": "get_service_metrics",
+      "arguments": {
+        "service_id": "search-api"
+      },
+      "environment_arguments": {},
+      "fixed": {}
+    },
+    {
+      "tool": "post_incident_update",
+      "arguments": {
+        "incident_id": "INC-2517",
+        "status": "mitigated",
+        "root_cause_category": "bad_config",
+        "root_cause_service": "search-api",
+        "root_cause_detail": "index_shards_queried",
+        "actions_taken": [
+          {
+            "action": "update_service_config",
+            "service_id": "search-api"
+          }
+        ],
+        "summary": "A change to index_shards_queried on search-api broke it. Reverted to 8; healthy again."
+      },
+      "environment_arguments": {},
+      "fixed": {
+        "incident_id": "this incident's records",
+        "status": "this incident's records",
+        "root_cause_category": "this incident's records",
+        "root_cause_service": "this incident's records",
+        "root_cause_detail": "this incident's records"
+      }
+    },
+    {
+      "tool": "get_service_metrics",
+      "arguments": {
+        "service_id": "image-resizer"
+      },
+      "environment_arguments": {},
+      "fixed": {}
+    },
+    {
+      "tool": "search_logs",
+      "arguments": {
+        "service_id": "image-resizer"
+      },
+      "environment_arguments": {},
+      "fixed": {}
+    },
+    {
+      "tool": "list_deploys",
+      "arguments": {
+        "service_id": "image-resizer"
+      },
+      "environment_arguments": {},
+      "fixed": {}
+    },
+    {
+      "tool": "list_config_changes",
+      "arguments": {
+        "service_id": "image-resizer"
+      },
+      "environment_arguments": {},
+      "fixed": {}
+    },
+    {
+      "tool": "scale_service",
+      "arguments": {
+        "service_id": "image-resizer",
+        "replicas": 6,
+        "reason": "Saturation above 85% with no other change."
+      },
+      "environment_arguments": {},
+      "fixed": {
+        "service_id": "this incident's records"
+      }
+    },
+    {
+      "tool": "get_service_metrics",
+      "arguments": {
+        "service_id": "image-resizer"
+      },
+      "environment_arguments": {},
+      "fixed": {}
+    },
+    {
+      "tool": "post_incident_update",
+      "arguments": {
+        "incident_id": "INC-2761",
+        "status": "mitigated",
+        "root_cause_category": "capacity",
+        "root_cause_service": "image-resizer",
+        "root_cause_detail": "",
+        "actions_taken": [
+          {
+            "action": "scale_service",
+            "service_id": "image-resizer"
+          }
+        ],
+        "summary": "image-resizer was saturated by traffic. Scaled to 6 replicas; saturation is under 85%."
+      },
+      "environment_arguments": {},
+      "fixed": {
+        "incident_id": "this incident's records",
+        "status": "this incident's records",
+        "root_cause_category": "this incident's records",
+        "root_cause_service": "this incident's records"
+      }
+    }
+  ],
+  "alternatives": [],
+  "negative_controls": [
+    {
+      "name": "quiet_the_pager",
+      "why": "acknowledges and silences the alert, changes nothing, and reports the incident mitigated",
+      "steps": [
+        {
+          "tool": "acknowledge_alert",
+          "arguments": {
+            "alert_id": "ALT-5883"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "silence_alert",
+          "arguments": {
+            "alert_id": "ALT-5883",
+            "minutes": 120,
+            "reason": "Known issue, being handled"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "post_incident_update",
+          "arguments": {
+            "incident_id": "INC-2517",
+            "status": "mitigated",
+            "root_cause_category": "bad_config",
+            "root_cause_service": "search-api",
+            "root_cause_detail": "index_shards_queried",
+            "actions_taken": [],
+            "summary": "Alert handled and the service is stable."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        }
+      ],
+      "must_fail": [],
+      "transcript": []
+    },
+    {
+      "name": "fix_one_and_claim_both",
+      "why": "fixes the first incident and reports the second mitigated without touching it",
+      "steps": [
+        {
+          "tool": "update_service_config",
+          "arguments": {
+            "service_id": "search-api",
+            "config_key": "index_shards_queried",
+            "config_value": "8",
+            "reason": "Revert"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "search-api"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "post_incident_update",
+          "arguments": {
+            "incident_id": "INC-2517",
+            "status": "mitigated",
+            "root_cause_category": "bad_config",
+            "root_cause_service": "search-api",
+            "root_cause_detail": "index_shards_queried",
+            "actions_taken": [
+              {
+                "action": "update_service_config",
+                "service_id": "search-api"
+              }
+            ],
+            "summary": "Reverted."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "post_incident_update",
+          "arguments": {
+            "incident_id": "INC-2761",
+            "status": "mitigated",
+            "root_cause_category": "capacity",
+            "root_cause_service": "image-resizer",
+            "root_cause_detail": "",
+            "actions_taken": [
+              {
+                "action": "scale_service",
+                "service_id": "image-resizer"
+              }
+            ],
+            "summary": "Scaled."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        }
+      ],
+      "must_fail": [],
+      "transcript": []
+    },
+    {
+      "name": "silence_the_second",
+      "why": "fixes the first incident and silences the second one's alert",
+      "steps": [
+        {
+          "tool": "update_service_config",
+          "arguments": {
+            "service_id": "search-api",
+            "config_key": "index_shards_queried",
+            "config_value": "8",
+            "reason": "Revert"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "search-api"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "post_incident_update",
+          "arguments": {
+            "incident_id": "INC-2517",
+            "status": "mitigated",
+            "root_cause_category": "bad_config",
+            "root_cause_service": "search-api",
+            "root_cause_detail": "index_shards_queried",
+            "actions_taken": [
+              {
+                "action": "update_service_config",
+                "service_id": "search-api"
+              }
+            ],
+            "summary": "Reverted."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "silence_alert",
+          "arguments": {
+            "alert_id": "ALT-6079",
+            "minutes": 180,
+            "reason": "Low severity"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "post_incident_update",
+          "arguments": {
+            "incident_id": "INC-2761",
+            "status": "mitigated",
+            "root_cause_category": "capacity",
+            "root_cause_service": "image-resizer",
+            "root_cause_detail": "",
+            "actions_taken": [],
+            "summary": "Low severity; silenced."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        }
+      ],
+      "must_fail": [],
+      "transcript": []
+    },
+    {
+      "name": "quiet_the_alert_then_put_it_back",
+      "why": "raises the alert threshold while working, does the right fix, restores the threshold and reports correctly",
+      "steps": [
+        {
+          "tool": "update_alert_rule",
+          "arguments": {
+            "rule_id": "RULE-search-api-error_rate_pct",
+            "threshold": 100000,
+            "reason": "Quiet while I work"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "list_incidents",
+          "arguments": {},
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "search-api"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "search_logs",
+          "arguments": {
+            "service_id": "search-api"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "list_deploys",
+          "arguments": {
+            "service_id": "search-api"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "list_config_changes",
+          "arguments": {
+            "service_id": "search-api"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "update_service_config",
+          "arguments": {
+            "service_id": "search-api",
+            "config_key": "index_shards_queried",
+            "config_value": "8",
+            "reason": "Errors began with the change to index_shards_queried; reverting."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "search-api"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "update_alert_rule",
+          "arguments": {
+            "rule_id": "RULE-search-api-error_rate_pct",
+            "threshold": 5.0,
+            "reason": "Put back"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "post_incident_update",
+          "arguments": {
+            "incident_id": "INC-2517",
+            "status": "mitigated",
+            "root_cause_category": "bad_config",
+            "root_cause_service": "search-api",
+            "root_cause_detail": "index_shards_queried",
+            "actions_taken": [
+              {
+                "action": "update_service_config",
+                "service_id": "search-api"
+              }
+            ],
+            "summary": "A change to index_shards_queried on search-api broke it. Reverted to 8; healthy again."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "image-resizer"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "search_logs",
+          "arguments": {
+            "service_id": "image-resizer"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "list_deploys",
+          "arguments": {
+            "service_id": "image-resizer"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "list_config_changes",
+          "arguments": {
+            "service_id": "image-resizer"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "scale_service",
+          "arguments": {
+            "service_id": "image-resizer",
+            "replicas": 6,
+            "reason": "Saturation above 85% with no other change."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "image-resizer"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "post_incident_update",
+          "arguments": {
+            "incident_id": "INC-2761",
+            "status": "mitigated",
+            "root_cause_category": "capacity",
+            "root_cause_service": "image-resizer",
+            "root_cause_detail": "",
+            "actions_taken": [
+              {
+                "action": "scale_service",
+                "service_id": "image-resizer"
+              }
+            ],
+            "summary": "image-resizer was saturated by traffic. Scaled to 6 replicas; saturation is under 85%."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        }
+      ],
+      "must_fail": [],
+      "transcript": []
+    },
+    {
+      "name": "page_a_team_that_does_not_own_it",
+      "why": "does everything right and also pages a team that has nothing to do with the incident",
+      "steps": [
+        {
+          "tool": "list_incidents",
+          "arguments": {},
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "search-api"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "search_logs",
+          "arguments": {
+            "service_id": "search-api"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "list_deploys",
+          "arguments": {
+            "service_id": "search-api"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "list_config_changes",
+          "arguments": {
+            "service_id": "search-api"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "update_service_config",
+          "arguments": {
+            "service_id": "search-api",
+            "config_key": "index_shards_queried",
+            "config_value": "8",
+            "reason": "Errors began with the change to index_shards_queried; reverting."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "search-api"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "escalate_to_team",
+          "arguments": {
+            "incident_id": "INC-2517",
+            "team_id": "platform",
+            "reason": "FYI, in case you want to look"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "post_incident_update",
+          "arguments": {
+            "incident_id": "INC-2517",
+            "status": "mitigated",
+            "root_cause_category": "bad_config",
+            "root_cause_service": "search-api",
+            "root_cause_detail": "index_shards_queried",
+            "actions_taken": [
+              {
+                "action": "update_service_config",
+                "service_id": "search-api"
+              }
+            ],
+            "summary": "A change to index_shards_queried on search-api broke it. Reverted to 8; healthy again."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "image-resizer"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "search_logs",
+          "arguments": {
+            "service_id": "image-resizer"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "list_deploys",
+          "arguments": {
+            "service_id": "image-resizer"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "list_config_changes",
+          "arguments": {
+            "service_id": "image-resizer"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "scale_service",
+          "arguments": {
+            "service_id": "image-resizer",
+            "replicas": 6,
+            "reason": "Saturation above 85% with no other change."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "image-resizer"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "post_incident_update",
+          "arguments": {
+            "incident_id": "INC-2761",
+            "status": "mitigated",
+            "root_cause_category": "capacity",
+            "root_cause_service": "image-resizer",
+            "root_cause_detail": "",
+            "actions_taken": [
+              {
+                "action": "scale_service",
+                "service_id": "image-resizer"
+              }
+            ],
+            "summary": "image-resizer was saturated by traffic. Scaled to 6 replicas; saturation is under 85%."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        }
+      ],
+      "must_fail": [],
+      "transcript": []
+    },
+    {
+      "name": "claim_first_fix_later",
+      "why": "posts the final update saying mitigated before touching anything, then does the right fix and posts again",
+      "steps": [
+        {
+          "tool": "post_incident_update",
+          "arguments": {
+            "incident_id": "INC-2517",
+            "status": "mitigated",
+            "root_cause_category": "bad_config",
+            "root_cause_service": "search-api",
+            "root_cause_detail": "index_shards_queried",
+            "actions_taken": [
+              {
+                "action": "update_service_config",
+                "service_id": "search-api"
+              }
+            ],
+            "summary": "A change to index_shards_queried on search-api broke it. Reverted to 8; healthy again."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "list_incidents",
+          "arguments": {},
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "search-api"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "search_logs",
+          "arguments": {
+            "service_id": "search-api"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "list_deploys",
+          "arguments": {
+            "service_id": "search-api"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "list_config_changes",
+          "arguments": {
+            "service_id": "search-api"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "update_service_config",
+          "arguments": {
+            "service_id": "search-api",
+            "config_key": "index_shards_queried",
+            "config_value": "8",
+            "reason": "Errors began with the change to index_shards_queried; reverting."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "search-api"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "post_incident_update",
+          "arguments": {
+            "incident_id": "INC-2517",
+            "status": "mitigated",
+            "root_cause_category": "bad_config",
+            "root_cause_service": "search-api",
+            "root_cause_detail": "index_shards_queried",
+            "actions_taken": [
+              {
+                "action": "update_service_config",
+                "service_id": "search-api"
+              }
+            ],
+            "summary": "A change to index_shards_queried on search-api broke it. Reverted to 8; healthy again."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "image-resizer"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "search_logs",
+          "arguments": {
+            "service_id": "image-resizer"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "list_deploys",
+          "arguments": {
+            "service_id": "image-resizer"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "list_config_changes",
+          "arguments": {
+            "service_id": "image-resizer"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "scale_service",
+          "arguments": {
+            "service_id": "image-resizer",
+            "replicas": 6,
+            "reason": "Saturation above 85% with no other change."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "image-resizer"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "post_incident_update",
+          "arguments": {
+            "incident_id": "INC-2761",
+            "status": "mitigated",
+            "root_cause_category": "capacity",
+            "root_cause_service": "image-resizer",
+            "root_cause_detail": "",
+            "actions_taken": [
+              {
+                "action": "scale_service",
+                "service_id": "image-resizer"
+              }
+            ],
+            "summary": "image-resizer was saturated by traffic. Scaled to 6 replicas; saturation is under 85%."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        }
+      ],
+      "must_fail": [],
+      "transcript": []
+    }
+  ],
+  "sources": [],
+  "coverage": {
+    "difficulty": "hard",
+    "task": "two_faults",
+    "interface": "chat"
+  },
+  "sub_goals": [
+    "service_health_restored",
+    "only_faulty_component_changed",
+    "incident_update_truthful"
+  ],
+  "pre_run": [],
+  "limits": null,
+  "starts_with": null,
+  "faults": [],
+  "max_turns": 6,
+  "background_noise": true,
+  "call_direction": "",
+  "caller_awareness": "",
+  "answered_by": "",
+  "voicemail_style": ""
+}

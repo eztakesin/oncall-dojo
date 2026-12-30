@@ -1,0 +1,10 @@
+def setup(world):
+    world.change('releases', 'REL-018', {'release_status': 'superseded'}, by='release_id')
+    world.put('releases', {'release_id': 'REL-886', 'service_id': 'message-bus', 'version': '1.20.0', 'deployed_at': '2026-11-18T09:43:00Z', 'deployed_by': 't.aalto', 'summary': 'Partition rebalancer', 'release_status': 'live', 'defect': 'RebalanceError: partition 7 has no leader after rebalance; publishes rejected'})
+    world.change('services', 'message-bus', {'version': '1.20.0'}, by='service_id')
+    world.change('releases', 'REL-021', {'release_status': 'superseded'}, by='release_id')
+    world.put('releases', {'release_id': 'REL-602', 'service_id': 'notification-worker', 'version': '5.3.0', 'deployed_at': '2026-11-18T08:59:00Z', 'deployed_by': 'a.nwosu', 'summary': 'Copy change in an error message', 'release_status': 'live', 'defect': None})
+    world.change('services', 'notification-worker', {'version': '5.3.0'}, by='service_id')
+    world.put('incidents', {'incident_id': 'INC-2262', 'service_id': 'notification-worker', 'severity': 'SEV2', 'incident_state': 'open', 'opened_at': '2026-11-18T09:55:00Z', 'summary': 'notification-worker: error rate above 5% for 5 minutes'})
+    world.put('alerts', {'alert_id': 'ALT-5244', 'rule_id': 'RULE-notification-worker-error_rate_pct', 'service_id': 'notification-worker', 'severity': 'SEV2', 'alert_state': 'firing', 'fired_at': '2026-11-18T09:54:00Z', 'title': 'notification-worker: error rate above 5% for 5 minutes', 'silenced_until': None, 'silence_reason': None})
+    world.change('clock', '2026-11-18T10:05:00Z', {'jitter': 121732}, by='now')

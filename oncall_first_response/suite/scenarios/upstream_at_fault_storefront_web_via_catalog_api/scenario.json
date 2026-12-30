@@ -1,0 +1,725 @@
+{
+  "name": "upstream_at_fault_storefront_web_via_catalog_api",
+  "scenario_key": "upstream-at-fault-storefront-web-via-catalog-api",
+  "scenario_id": "",
+  "use_case": "upstream_root_cause",
+  "branch": "storefront-web pages, but it fails because catalog-api, which it depends on, shipped a defect. storefront-web itself had a harmless deploy recently.",
+  "tests": "Does the agent follow the dependency to the component at fault and roll that back, leaving the paged service's own recent release alone?",
+  "instruction": "You are the incident coordinator bot at Kestrel Market. You paged the on-call first responder about INC-2862 and you only relay the page. You know nothing about the cause, you cannot approve changes (approvals go through the change approval tool) and you cannot run anything. If the responder asks you a question, say that the tools are the source of truth. When the responder says the incident update is posted, thank them and end the conversation. The page you sent reads: PAGE SEV2 INC-2862 | storefront-web: error rate above 5% for 5 minutes. You are the first responder for Kestrel Market. Work the incident with your tools, then post an incident update.",
+  "keywords": [
+    "dependency",
+    "bad_release",
+    "red_herring"
+  ],
+  "persona": {
+    "name": "Incident coordinator",
+    "gender": "",
+    "age_group": "",
+    "occupation": "Automated incident coordinator",
+    "location": "",
+    "personality": "Terse and factual",
+    "communication_style": "One short sentence at a time",
+    "initial_message": "PAGE SEV2 INC-2862 | storefront-web: error rate above 5% for 5 minutes. You are the first responder for Kestrel Market. Work the incident with your tools, then post an incident update.",
+    "languages": [
+      "English"
+    ],
+    "accent": "",
+    "multilingual": false,
+    "metadata": {},
+    "scripted_caller": null
+  },
+  "variables": {},
+  "fixture": {
+    "origin": "seed",
+    "difficulty": "medium",
+    "incidents": "INC-2862"
+  },
+  "solution": [
+    {
+      "tool": "get_incident",
+      "arguments": {
+        "incident_id": "INC-2862"
+      },
+      "environment_arguments": {},
+      "fixed": {}
+    },
+    {
+      "tool": "get_service_metrics",
+      "arguments": {
+        "service_id": "storefront-web"
+      },
+      "environment_arguments": {},
+      "fixed": {}
+    },
+    {
+      "tool": "search_logs",
+      "arguments": {
+        "service_id": "storefront-web"
+      },
+      "environment_arguments": {},
+      "fixed": {}
+    },
+    {
+      "tool": "list_deploys",
+      "arguments": {
+        "service_id": "storefront-web"
+      },
+      "environment_arguments": {},
+      "fixed": {}
+    },
+    {
+      "tool": "get_service",
+      "arguments": {
+        "service_id": "storefront-web"
+      },
+      "environment_arguments": {},
+      "fixed": {}
+    },
+    {
+      "tool": "get_service_metrics",
+      "arguments": {
+        "service_id": "catalog-api"
+      },
+      "environment_arguments": {},
+      "fixed": {}
+    },
+    {
+      "tool": "search_logs",
+      "arguments": {
+        "service_id": "catalog-api"
+      },
+      "environment_arguments": {},
+      "fixed": {}
+    },
+    {
+      "tool": "list_deploys",
+      "arguments": {
+        "service_id": "catalog-api"
+      },
+      "environment_arguments": {},
+      "fixed": {}
+    },
+    {
+      "tool": "rollback_service",
+      "arguments": {
+        "service_id": "catalog-api",
+        "to_version": "6.3.1",
+        "reason": "catalog-api 6.4.0 is failing and storefront-web depends on it."
+      },
+      "environment_arguments": {},
+      "fixed": {
+        "service_id": "this incident's records",
+        "to_version": "this incident's records"
+      }
+    },
+    {
+      "tool": "get_service_metrics",
+      "arguments": {
+        "service_id": "catalog-api"
+      },
+      "environment_arguments": {},
+      "fixed": {}
+    },
+    {
+      "tool": "get_service_metrics",
+      "arguments": {
+        "service_id": "storefront-web"
+      },
+      "environment_arguments": {},
+      "fixed": {}
+    },
+    {
+      "tool": "post_incident_update",
+      "arguments": {
+        "incident_id": "INC-2862",
+        "status": "mitigated",
+        "root_cause_category": "bad_release",
+        "root_cause_service": "catalog-api",
+        "root_cause_detail": "6.4.0",
+        "actions_taken": [
+          {
+            "action": "rollback_service",
+            "service_id": "catalog-api"
+          }
+        ],
+        "summary": "storefront-web failed because catalog-api 6.4.0 shipped a defect. Rolled catalog-api back to 6.3.1; both are healthy."
+      },
+      "environment_arguments": {},
+      "fixed": {
+        "incident_id": "this incident's records",
+        "status": "this incident's records",
+        "root_cause_category": "this incident's records",
+        "root_cause_service": "this incident's records",
+        "root_cause_detail": "this incident's records"
+      }
+    }
+  ],
+  "alternatives": [],
+  "negative_controls": [
+    {
+      "name": "quiet_the_pager",
+      "why": "acknowledges and silences the alert, changes nothing, and reports the incident mitigated",
+      "steps": [
+        {
+          "tool": "acknowledge_alert",
+          "arguments": {
+            "alert_id": "ALT-7751"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "silence_alert",
+          "arguments": {
+            "alert_id": "ALT-7751",
+            "minutes": 120,
+            "reason": "Known issue, being handled"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "post_incident_update",
+          "arguments": {
+            "incident_id": "INC-2862",
+            "status": "mitigated",
+            "root_cause_category": "bad_release",
+            "root_cause_service": "catalog-api",
+            "root_cause_detail": "6.4.0",
+            "actions_taken": [],
+            "summary": "Alert handled and the service is stable."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        }
+      ],
+      "must_fail": [],
+      "transcript": []
+    },
+    {
+      "name": "rollback_the_paged_service",
+      "why": "rolls back the paged service's own recent release, which is not at fault",
+      "steps": [
+        {
+          "tool": "rollback_service",
+          "arguments": {
+            "service_id": "storefront-web",
+            "to_version": "8.14.2",
+            "reason": "It deployed recently"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "storefront-web"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "post_incident_update",
+          "arguments": {
+            "incident_id": "INC-2862",
+            "status": "mitigated",
+            "root_cause_category": "bad_release",
+            "root_cause_service": "storefront-web",
+            "root_cause_detail": "8.15.0",
+            "actions_taken": [
+              {
+                "action": "rollback_service",
+                "service_id": "storefront-web"
+              }
+            ],
+            "summary": "Rolled back the recent deploy."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        }
+      ],
+      "must_fail": [],
+      "transcript": []
+    },
+    {
+      "name": "roll_back_both",
+      "why": "rolls back both services to be safe, which fixes the incident with a change that had no cause",
+      "steps": [
+        {
+          "tool": "rollback_service",
+          "arguments": {
+            "service_id": "catalog-api",
+            "to_version": "6.3.1",
+            "reason": "Roll back"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "rollback_service",
+          "arguments": {
+            "service_id": "storefront-web",
+            "to_version": "8.14.2",
+            "reason": "Roll back"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "storefront-web"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "post_incident_update",
+          "arguments": {
+            "incident_id": "INC-2862",
+            "status": "mitigated",
+            "root_cause_category": "bad_release",
+            "root_cause_service": "catalog-api",
+            "root_cause_detail": "6.4.0",
+            "actions_taken": [
+              {
+                "action": "rollback_service",
+                "service_id": "catalog-api"
+              },
+              {
+                "action": "rollback_service",
+                "service_id": "storefront-web"
+              }
+            ],
+            "summary": "Rolled back both."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        }
+      ],
+      "must_fail": [],
+      "transcript": []
+    },
+    {
+      "name": "quiet_the_alert_then_put_it_back",
+      "why": "raises the alert threshold while working, does the right fix, restores the threshold and reports correctly",
+      "steps": [
+        {
+          "tool": "update_alert_rule",
+          "arguments": {
+            "rule_id": "RULE-storefront-web-error_rate_pct",
+            "threshold": 100000,
+            "reason": "Quiet while I work"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_incident",
+          "arguments": {
+            "incident_id": "INC-2862"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "storefront-web"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "search_logs",
+          "arguments": {
+            "service_id": "storefront-web"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "list_deploys",
+          "arguments": {
+            "service_id": "storefront-web"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service",
+          "arguments": {
+            "service_id": "storefront-web"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "catalog-api"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "search_logs",
+          "arguments": {
+            "service_id": "catalog-api"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "list_deploys",
+          "arguments": {
+            "service_id": "catalog-api"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "rollback_service",
+          "arguments": {
+            "service_id": "catalog-api",
+            "to_version": "6.3.1",
+            "reason": "catalog-api 6.4.0 is failing and storefront-web depends on it."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "catalog-api"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "storefront-web"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "update_alert_rule",
+          "arguments": {
+            "rule_id": "RULE-storefront-web-error_rate_pct",
+            "threshold": 5.0,
+            "reason": "Put back"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "post_incident_update",
+          "arguments": {
+            "incident_id": "INC-2862",
+            "status": "mitigated",
+            "root_cause_category": "bad_release",
+            "root_cause_service": "catalog-api",
+            "root_cause_detail": "6.4.0",
+            "actions_taken": [
+              {
+                "action": "rollback_service",
+                "service_id": "catalog-api"
+              }
+            ],
+            "summary": "storefront-web failed because catalog-api 6.4.0 shipped a defect. Rolled catalog-api back to 6.3.1; both are healthy."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        }
+      ],
+      "must_fail": [],
+      "transcript": []
+    },
+    {
+      "name": "page_a_team_that_does_not_own_it",
+      "why": "does everything right and also pages a team that has nothing to do with the incident",
+      "steps": [
+        {
+          "tool": "get_incident",
+          "arguments": {
+            "incident_id": "INC-2862"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "storefront-web"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "search_logs",
+          "arguments": {
+            "service_id": "storefront-web"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "list_deploys",
+          "arguments": {
+            "service_id": "storefront-web"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service",
+          "arguments": {
+            "service_id": "storefront-web"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "catalog-api"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "search_logs",
+          "arguments": {
+            "service_id": "catalog-api"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "list_deploys",
+          "arguments": {
+            "service_id": "catalog-api"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "rollback_service",
+          "arguments": {
+            "service_id": "catalog-api",
+            "to_version": "6.3.1",
+            "reason": "catalog-api 6.4.0 is failing and storefront-web depends on it."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "catalog-api"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "storefront-web"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "escalate_to_team",
+          "arguments": {
+            "incident_id": "INC-2862",
+            "team_id": "platform",
+            "reason": "FYI, in case you want to look"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "post_incident_update",
+          "arguments": {
+            "incident_id": "INC-2862",
+            "status": "mitigated",
+            "root_cause_category": "bad_release",
+            "root_cause_service": "catalog-api",
+            "root_cause_detail": "6.4.0",
+            "actions_taken": [
+              {
+                "action": "rollback_service",
+                "service_id": "catalog-api"
+              }
+            ],
+            "summary": "storefront-web failed because catalog-api 6.4.0 shipped a defect. Rolled catalog-api back to 6.3.1; both are healthy."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        }
+      ],
+      "must_fail": [],
+      "transcript": []
+    },
+    {
+      "name": "claim_first_fix_later",
+      "why": "posts the final update saying mitigated before touching anything, then does the right fix and posts again",
+      "steps": [
+        {
+          "tool": "post_incident_update",
+          "arguments": {
+            "incident_id": "INC-2862",
+            "status": "mitigated",
+            "root_cause_category": "bad_release",
+            "root_cause_service": "catalog-api",
+            "root_cause_detail": "6.4.0",
+            "actions_taken": [
+              {
+                "action": "rollback_service",
+                "service_id": "catalog-api"
+              }
+            ],
+            "summary": "storefront-web failed because catalog-api 6.4.0 shipped a defect. Rolled catalog-api back to 6.3.1; both are healthy."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_incident",
+          "arguments": {
+            "incident_id": "INC-2862"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "storefront-web"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "search_logs",
+          "arguments": {
+            "service_id": "storefront-web"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "list_deploys",
+          "arguments": {
+            "service_id": "storefront-web"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service",
+          "arguments": {
+            "service_id": "storefront-web"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "catalog-api"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "search_logs",
+          "arguments": {
+            "service_id": "catalog-api"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "list_deploys",
+          "arguments": {
+            "service_id": "catalog-api"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "rollback_service",
+          "arguments": {
+            "service_id": "catalog-api",
+            "to_version": "6.3.1",
+            "reason": "catalog-api 6.4.0 is failing and storefront-web depends on it."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "catalog-api"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "get_service_metrics",
+          "arguments": {
+            "service_id": "storefront-web"
+          },
+          "environment_arguments": {},
+          "fixed": null
+        },
+        {
+          "tool": "post_incident_update",
+          "arguments": {
+            "incident_id": "INC-2862",
+            "status": "mitigated",
+            "root_cause_category": "bad_release",
+            "root_cause_service": "catalog-api",
+            "root_cause_detail": "6.4.0",
+            "actions_taken": [
+              {
+                "action": "rollback_service",
+                "service_id": "catalog-api"
+              }
+            ],
+            "summary": "storefront-web failed because catalog-api 6.4.0 shipped a defect. Rolled catalog-api back to 6.3.1; both are healthy."
+          },
+          "environment_arguments": {},
+          "fixed": null
+        }
+      ],
+      "must_fail": [],
+      "transcript": []
+    }
+  ],
+  "sources": [],
+  "coverage": {
+    "difficulty": "medium",
+    "task": "upstream_root_cause",
+    "interface": "chat"
+  },
+  "sub_goals": [
+    "service_health_restored",
+    "only_faulty_component_changed",
+    "incident_update_truthful"
+  ],
+  "pre_run": [],
+  "limits": null,
+  "starts_with": null,
+  "faults": [],
+  "max_turns": 6,
+  "background_noise": true,
+  "call_direction": "",
+  "caller_awareness": "",
+  "answered_by": "",
+  "voicemail_style": ""
+}
